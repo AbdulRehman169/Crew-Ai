@@ -1,0 +1,622 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ResearchAI — Multi-Agent Research</title>
+
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0e27;
+            color: #ffffff;
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+
+        .container-main {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #075e54, #128c7e);
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(7, 94, 84, 0.3);
+        }
+
+        .header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.95;
+            margin: 0;
+        }
+
+        /* Main sections */
+        .input-section,
+        .result-section,
+        .history-section {
+            background: #141829;
+            border: 1px solid #2a2f45;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #b8bfd3;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            background: #0f1419 !important;
+            border: 1px solid #2a2f45 !important;
+            color: white !important;
+            padding: 14px 16px;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .form-control:focus {
+            background: #161d35 !important;
+            border-color: #128c7e !important;
+            box-shadow: 0 0 0 3px rgba(18, 140, 126, 0.15);
+        }
+
+        .form-control::placeholder {
+            color: #858b9b;
+        }
+
+        /* Research button */
+        .btn-research {
+            background: linear-gradient(135deg, #075e54, #128c7e);
+            border: none;
+            color: white;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-research:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(7, 94, 84, 0.3);
+        }
+
+        .btn-research:disabled {
+            background: #3a3f5a;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Agent cards */
+        .agents-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #2a2f45;
+        }
+
+        .agent-badge {
+            background: #0f1419;
+            border: 1px solid #2a2f45;
+            border-radius: 8px;
+            padding: 16px 10px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .agent-badge .icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .agent-badge .name {
+            font-weight: 700;
+            color: #35c9b5;
+            margin-bottom: 4px;
+        }
+
+        .agent-badge .description {
+            color: #b8bfd3;
+            font-size: 12px;
+        }
+
+        /* Section headings */
+        .result-header {
+            border-bottom: 2px solid #128c7e;
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+        }
+
+        .result-header h3 {
+            color: #35c9b5;
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        /* Article container */
+        .article-content {
+            background: #0f1419;
+            border-left: 4px solid #128c7e;
+            border-radius: 8px;
+            padding: 24px;
+            color: #e0e0e0;
+            overflow-wrap: anywhere;
+            line-height: 1.8;
+        }
+
+        .final-article {
+            max-height: 700px;
+            overflow-y: auto;
+        }
+
+        /* Markdown formatting */
+        .markdown-content {
+            white-space: normal;
+            font-size: 15px;
+        }
+
+        .markdown-content h1,
+        .markdown-content h2,
+        .markdown-content h3,
+        .markdown-content h4 {
+            color: #35c9b5;
+            font-weight: 700;
+            margin-top: 24px;
+            margin-bottom: 14px;
+            line-height: 1.4;
+        }
+
+        .markdown-content h1 {
+            font-size: 26px;
+        }
+
+        .markdown-content h2 {
+            font-size: 22px;
+            border-bottom: 1px solid #2a2f45;
+            padding-bottom: 8px;
+        }
+
+        .markdown-content h3 {
+            font-size: 19px;
+        }
+
+        .markdown-content h4 {
+            font-size: 16px;
+        }
+
+        .markdown-content p {
+            margin-bottom: 16px;
+        }
+
+        .markdown-content strong {
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .markdown-content em {
+            color: #c4ccdc;
+        }
+
+        .markdown-content ul,
+        .markdown-content ol {
+            padding-left: 28px;
+            margin-bottom: 18px;
+        }
+
+        .markdown-content li {
+            margin-bottom: 8px;
+            padding-left: 4px;
+        }
+
+        .markdown-content li::marker {
+            color: #35c9b5;
+        }
+
+        .markdown-content blockquote {
+            border-left: 3px solid #35c9b5;
+            background: #161d29;
+            padding: 12px 18px;
+            margin: 18px 0;
+            color: #c4ccdc;
+            border-radius: 4px;
+        }
+
+        .markdown-content code {
+            background: #252d3c;
+            color: #71dfcf;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .markdown-content pre {
+            background: #080c16;
+            border: 1px solid #2a2f45;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 18px 0;
+            overflow-x: auto;
+        }
+
+        .markdown-content pre code {
+            background: transparent;
+            padding: 0;
+            color: #d5e5e2;
+            font-size: 13px;
+            white-space: pre;
+        }
+
+        .markdown-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            display: block;
+            overflow-x: auto;
+        }
+
+        .markdown-content th,
+        .markdown-content td {
+            border: 1px solid #343c50;
+            padding: 10px 14px;
+            text-align: left;
+        }
+
+        .markdown-content th {
+            background: #075e54;
+            color: white;
+        }
+
+        .markdown-content tr:nth-child(even) {
+            background: #161d29;
+        }
+
+        .markdown-content a {
+            color: #35c9b5;
+            text-decoration: none;
+        }
+
+        .markdown-content a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        .markdown-content hr {
+            border-color: #343c50;
+            margin: 24px 0;
+        }
+
+        .markdown-content img {
+            max-width: 100%;
+            border-radius: 8px;
+        }
+
+        /* History */
+        .history-entry {
+            margin-bottom: 24px;
+        }
+
+        .history-topic {
+            color: #35c9b5;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        /* Error */
+        .error-message {
+            background: #351b28;
+            border: 1px solid #8f344e;
+            color: #ffb9c8;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        /* Links */
+        .history-link {
+            display: inline-block;
+            color: #35c9b5;
+            text-decoration: none;
+            margin-top: 16px;
+        }
+
+        .history-link:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        /* Loading */
+        .spinner {
+            display: inline-block;
+            width: 25px;
+            height: 25px;
+            border: 4px solid #2a2f45;
+            border-top-color: #35c9b5;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Scrollbar */
+        .final-article::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .final-article::-webkit-scrollbar-track {
+            background: #141829;
+        }
+
+        .final-article::-webkit-scrollbar-thumb {
+            background: #128c7e;
+            border-radius: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container-main {
+                padding: 20px 12px;
+            }
+
+            .header {
+                padding: 25px 16px;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .input-section,
+            .result-section,
+            .history-section {
+                padding: 20px;
+            }
+
+            .article-content {
+                padding: 16px;
+            }
+
+            .markdown-content h1 {
+                font-size: 22px;
+            }
+
+            .markdown-content h2 {
+                font-size: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-main">
+
+    <!-- Header -->
+    <header class="header">
+        <h1>🔬 ResearchAI</h1>
+        <p>
+            Intelligent multi-agent research — four AI agents research,
+            plan, write and edit your article.
+        </p>
+    </header>
+
+    <!-- Research input -->
+    <section class="input-section">
+
+        {% if error %}
+            <div class="error-message">
+                <strong>Research failed:</strong> {{ error }}
+            </div>
+        {% endif %}
+
+        <form method="POST" action="/generate_article" id="researchForm">
+
+            <div class="mb-3">
+                <label for="topicInput" class="form-label">
+                    Research Topic
+                </label>
+
+                <input
+                    type="text"
+                    id="topicInput"
+                    name="topic"
+                    class="form-control"
+                    placeholder="e.g. Electric cars vs diesel cars"
+                    value="{{ topic or '' }}"
+                    maxlength="300"
+                    required
+                >
+            </div>
+
+            <button
+                type="submit"
+                class="btn-research"
+                id="researchBtn"
+            >
+                🚀 Start Research
+            </button>
+
+            <!-- Agents -->
+            <div class="agents-info">
+
+                <div class="agent-badge">
+                    <div class="icon">🔍</div>
+                    <div class="name">Researcher</div>
+                    <div class="description">
+                        Finds relevant information
+                    </div>
+                </div>
+
+                <div class="agent-badge">
+                    <div class="icon">📋</div>
+                    <div class="name">Planner</div>
+                    <div class="description">
+                        Creates the article outline
+                    </div>
+                </div>
+
+                <div class="agent-badge">
+                    <div class="icon">✍️</div>
+                    <div class="name">Writer</div>
+                    <div class="description">
+                        Writes the first draft
+                    </div>
+                </div>
+
+                <div class="agent-badge">
+                    <div class="icon">✅</div>
+                    <div class="name">Editor</div>
+                    <div class="description">
+                        Polishes the final article
+                    </div>
+                </div>
+
+            </div>
+        </form>
+
+        <a class="history-link" href="/view_history">
+            📚 View Research History
+        </a>
+
+    </section>
+
+    <!-- Latest research result -->
+    {% if article %}
+    <section class="result-section">
+
+        <div class="result-header">
+            <h3>✨ Final Article: {{ topic }}</h3>
+        </div>
+
+        <div class="article-content final-article markdown-content">
+            {{ article }}
+        </div>
+
+    </section>
+    {% endif %}
+
+    <!-- Research history -->
+    {% if rows %}
+    <section class="history-section">
+
+        <div class="result-header">
+            <h3>📚 Research History</h3>
+        </div>
+
+        {% for row in rows %}
+
+            <div class="history-entry">
+
+                <div class="history-topic">
+                    Topic: {{ row[1] }}
+                </div>
+
+                <div class="article-content markdown-content">
+                    {{ row[2] }}
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+        <a href="/clear_history" class="history-link">
+            🗑️ Clear Research History
+        </a>
+
+    </section>
+    {% endif %}
+
+</div>
+
+<!-- Markdown parser -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<!-- HTML sanitizer -->
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        // Configure Markdown parser
+        marked.setOptions({
+            gfm: true,
+            breaks: true
+        });
+
+        // Convert all article content from Markdown to safe HTML
+        document.querySelectorAll(".markdown-content").forEach(function (element) {
+
+            const markdownText = element.textContent;
+
+            const formattedHTML = marked.parse(markdownText);
+
+            element.innerHTML = DOMPurify.sanitize(formattedHTML);
+        });
+
+        // Research form loading state
+        const researchForm = document.getElementById("researchForm");
+        const researchBtn = document.getElementById("researchBtn");
+
+        if (researchForm && researchBtn) {
+
+            researchForm.addEventListener("submit", function (event) {
+
+                if (!researchForm.checkValidity()) {
+                    return;
+                }
+
+                researchBtn.disabled = true;
+
+                researchBtn.innerHTML =
+                    '<span class="spinner"></span> Agents are working...';
+
+            });
+        }
+
+    });
+</script>
+
+</body>
+</html>
